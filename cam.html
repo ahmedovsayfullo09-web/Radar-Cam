@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="uz"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>NAV-SYNC | Unified Command Center</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#3a4a4a",
+                        "surface-container-lowest": "#0e0e0e",
+                        "primary-fixed": "#54f8ff",
+                        "surface-dim": "#131313",
+                        "on-primary": "#003739",
+                        "primary-fixed-dim": "#00dce3",
+                        "surface-tint": "#00dce3",
+                        "inverse-surface": "#e5e2e1",
+                        "tertiary-fixed-dim": "#ffb4a5",
+                        "tertiary-container": "#ffd6ce",
+                        "surface-container-high": "#2a2a2a",
+                        "inverse-primary": "#00696d",
+                        "on-error-container": "#ffdad6",
+                        "outline": "#849494",
+                        "on-secondary-fixed": "#291800",
+                        "surface-container-low": "#1c1b1b",
+                        "secondary-fixed-dim": "#ffb952",
+                        "primary-container": "#00f7ff",
+                        "on-primary-fixed-variant": "#004f52",
+                        "inverse-on-surface": "#313030",
+                        "surface-variant": "#353534",
+                        "on-tertiary-container": "#c02000",
+                        "secondary": "#ffcf90",
+                        "on-tertiary-fixed": "#3e0500",
+                        "background": "#131313",
+                        "error-container": "#93000a",
+                        "on-tertiary-fixed-variant": "#8d1500",
+                        "on-tertiary": "#640c00",
+                        "surface-container": "#201f1f",
+                        "on-secondary": "#452b00",
+                        "on-error": "#690005",
+                        "on-background": "#e5e2e1",
+                        "on-primary-container": "#006d71",
+                        "on-secondary-fixed-variant": "#633f00",
+                        "on-secondary-container": "#694300",
+                        "tertiary-fixed": "#ffdad3",
+                        "tertiary": "#fffaff",
+                        "surface-container-highest": "#353534",
+                        "primary": "#efffff",
+                        "on-primary-fixed": "#002021",
+                        "surface-bright": "#3a3939",
+                        "surface": "#131313",
+                        "secondary-fixed": "#ffddb4",
+                        "on-surface-variant": "#b9caca",
+                        "error": "#ffb4ab",
+                        "on-surface": "#e5e2e1",
+                        "secondary-container": "#ffaa00"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "sm": "8px",
+                        "xs": "4px",
+                        "xl": "40px",
+                        "md": "16px",
+                        "gutter": "16px",
+                        "base": "4px",
+                        "margin": "20px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-md": ["Epilogue"],
+                        "data-label": ["JetBrains Mono"],
+                        "data-display": ["JetBrains Mono"],
+                        "body-lg": ["Epilogue"],
+                        "headline-lg": ["Epilogue"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["10px", {"lineHeight": "12px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "data-label": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "data-display": ["28px", {"lineHeight": "32px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { background-color: #0e0e0e; color: #e5e2e1; overflow: hidden; height: 100vh; width: 100vw; -webkit-font-smoothing: antialiased; }
+        .grid-pattern {
+            background-image: linear-gradient(#1a1a1a 1px, transparent 1px), linear-gradient(90deg, #1a1a1a 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .scanning-line {
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, #00dce3, transparent);
+            position: absolute; top: -2px;
+            animation: scan 4s linear infinite; opacity: 0.3; pointer-events: none;
+        }
+        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+        .radar-sweep {
+            background: conic-gradient(from 0deg at 50% 50%, rgba(0, 220, 227, 0.15) 0deg, transparent 90deg);
+            animation: sweep 4s linear infinite;
+        }
+        @keyframes sweep { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .glow-cyan { filter: drop-shadow(0 0 12px rgba(0, 220, 227, 0.6)); }
+        .glow-amber { filter: drop-shadow(0 0 15px rgba(255, 170, 0, 0.7)); }
+        .auth-overlay { backdrop-filter: blur(20px); transition: opacity 0.5s ease-in-out, visibility 0.5s; }
+        .auth-hidden { opacity: 0; visibility: hidden; }
+        .glass-panel { background: rgba(32, 31, 31, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(132, 148, 148, 0.2); }
+        .matrix-text { font-variant-numeric: tabular-nums; }
+        .lang-active { color: #00f7ff; text-decoration: underline; text-underline-offset: 4px; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #3a4a4a; border-radius: 2px; }
+    </style>
+</head>
+<body class="flex flex-col font-body-lg">
+<!-- BIOMETRIC AUTH OVERLAY -->
+<div class="fixed inset-0 z-[200] bg-background/95 flex flex-col items-center justify-center p-margin auth-overlay" id="auth-overlay">
+<div class="fixed inset-0 grid-pattern z-0 opacity-20"></div>
+<div class="relative z-10 w-full max-w-sm flex flex-col items-center space-y-xl">
+<div class="w-32 h-32 border-2 border-primary-fixed-dim/50 rounded-xl flex items-center justify-center relative overflow-hidden glass-panel cursor-pointer group" id="biometric-trigger">
+<div class="absolute inset-0 radar-sweep opacity-30"></div>
+<span class="material-symbols-outlined text-primary-fixed-dim text-6xl glow-cyan group-active:scale-95 transition-transform">fingerprint</span>
+<div class="absolute inset-0 bg-gradient-to-t from-primary-fixed-dim/20 to-transparent"></div>
+</div>
+<div class="text-center space-y-base">
+<h2 class="font-headline-md text-primary tracking-widest uppercase">NAV-SYNC V3.5</h2>
+<p class="font-label-caps text-on-surface-variant tracking-[0.2em] text-[10px]" data-t="verify_label">VERIFYING TACTICAL IDENTITY</p>
+</div>
+<div class="w-full space-y-md">
+<div class="relative">
+<input class="w-full bg-surface-container-lowest border-2 border-outline-variant text-center font-data-display text-primary tracking-[1em] py-md focus:border-primary-fixed-dim focus:ring-0 transition-all placeholder:text-outline-variant/30" id="auth-input" maxlength="6" placeholder="______" type="password"/>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none hidden" id="decryption-layer">
+<span class="matrix-text font-data-label text-primary-fixed-dim text-xs tracking-widest uppercase animate-pulse" data-t="decrypting">Decrypting Protocol...</span>
+</div>
+</div>
+<button class="w-full py-md bg-surface-container-high border border-outline-variant text-primary font-label-caps tracking-[0.3em] hover:bg-primary-container hover:text-on-primary transition-all active:scale-95 flex items-center justify-center gap-sm shadow-[0_0_15px_rgba(0,220,227,0.2)]" id="auth-trigger">
+<span class="material-symbols-outlined text-sm">lock_open</span>
+<span data-t="authorize_btn">AUTHORIZE ACCESS</span>
+</button>
+</div>
+<div class="flex gap-md font-label-caps text-[8px] text-outline">
+<span>ENCRYPTED NODE: L-1024</span>
+<span>STATUS: SECURE</span>
+</div>
+</div>
+</div>
+<!-- MAIN APP INTERFACE -->
+<div class="fixed inset-0 grid-pattern z-0"></div>
+<div class="scanning-line z-50"></div>
+<!-- GLOBAL HEADER -->
+<header class="fixed top-0 w-full z-[60] bg-background/80 backdrop-blur-xl border-b border-outline-variant flex justify-between items-center px-margin py-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-fixed-dim glow-cyan">gps_fixed</span>
+<h1 class="font-headline-md text-[18px] text-primary-fixed-dim uppercase tracking-tighter" data-t="app_title">NAV-SYNC: ACTIVE</h1>
+</div>
+<div class="flex items-center gap-md">
+<div class="flex items-center gap-xs font-label-caps text-label-caps text-on-surface-variant">
+<button class="lang-btn px-1 transition-colors hover:text-primary-fixed-dim lang-active" data-lang="UZ">UZ</button>
+<span class="opacity-30">|</span>
+<button class="lang-btn px-1 transition-colors hover:text-primary-fixed-dim" data-lang="RU">RU</button>
+<span class="opacity-30">|</span>
+<button class="lang-btn px-1 transition-colors hover:text-primary-fixed-dim" data-lang="EN">EN</button>
+</div>
+</div>
+</header>
+<main class="relative z-20 flex-1 flex flex-col pt-16 pb-4 overflow-hidden px-margin">
+<!-- STATUS BAR INDICATORS -->
+<div class="flex justify-between items-center py-md gap-sm">
+<div class="flex-1 glass-panel px-sm py-1 rounded-sm flex items-center justify-between">
+<span class="font-label-caps text-[8px] text-on-surface-variant">LATENCY</span>
+<span class="font-data-label text-[10px] text-primary-fixed-dim">14ms</span>
+</div>
+<div class="flex-1 glass-panel px-sm py-1 rounded-sm flex items-center justify-between">
+<span class="font-label-caps text-[8px] text-on-surface-variant">NODE</span>
+<span class="font-data-label text-[10px] text-secondary">ENCRYPTED</span>
+</div>
+<div class="flex-1 glass-panel px-sm py-1 rounded-sm flex items-center justify-between">
+<span class="font-label-caps text-[8px] text-on-surface-variant">OPTIMIZE</span>
+<span class="font-data-label text-[10px] text-primary-fixed-dim">98%</span>
+</div>
+</div>
+<!-- CENTRAL RADAR HUD -->
+<div class="flex-1 flex flex-col items-center justify-center relative my-sm min-h-[320px]">
+<!-- Radar Background -->
+<div class="absolute w-72 h-72 border border-outline-variant/30 rounded-full flex items-center justify-center">
+<div class="absolute inset-0 radar-sweep rounded-full opacity-40"></div>
+<div class="w-64 h-64 border border-outline-variant/50 rounded-full"></div>
+<div class="w-56 h-56 border-2 border-primary-fixed-dim/20 rounded-full flex items-center justify-center">
+<div class="w-32 h-32 border border-primary-fixed-dim/10 rounded-full"></div>
+</div>
+</div>
+<!-- HUD Text Content -->
+<div class="relative flex flex-col items-center text-center">
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-xs" data-t="velocity">VELOCITY / KMH</span>
+<span class="font-data-display text-[84px] leading-none text-primary-fixed-dim glow-cyan transition-colors duration-500" id="current-speed">85</span>
+<!-- Speed Limit Circle -->
+<div class="mt-md bg-surface-container-lowest border-2 border-secondary-container w-16 h-16 rounded-full flex flex-col items-center justify-center glow-amber transition-transform active:scale-110 cursor-pointer" id="limit-toggle">
+<span class="text-[10px] font-label-caps leading-none text-on-surface-variant" data-t="limit">LIMIT</span>
+<span class="font-data-display text-headline-md text-on-surface" id="speed-limit">70</span>
+</div>
+</div>
+<!-- Compass / Bearing Indicators -->
+<div class="absolute top-4 w-full flex justify-between px-md opacity-60">
+<div class="flex flex-col">
+<span class="font-label-caps text-[8px] text-on-surface-variant" data-t="bearing_label">BEARING</span>
+<span class="font-data-label text-primary" id="bearing-val">NW 315°</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-[8px] text-on-surface-variant" data-t="altitude_label">ALTITUDE</span>
+<span class="font-data-label text-primary" id="altitude-val">142M MSL</span>
+</div>
+</div>
+</div>
+<!-- TACTICAL ACTION AREA -->
+<div class="space-y-md mt-auto mb-lg">
+<!-- HAZARD ALERT BANNER (Conditional) -->
+<div class="w-full flex justify-center transition-all duration-500 opacity-100" id="alert-banner">
+<div class="bg-secondary-container/20 border-2 border-secondary-container p-sm w-full flex items-center justify-between glow-amber rounded-sm">
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-secondary-container animate-pulse" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span class="font-label-caps text-label-caps text-secondary-container" data-t="radar_detected">RADAR DETECTED</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-secondary-container text-sm">nest_cam_outdoor</span>
+<span class="font-data-display text-secondary-container text-lg">500m</span>
+</div>
+</div>
+</div>
+<!-- REPORT BUTTON -->
+<button class="w-full py-lg bg-primary-container text-on-primary-fixed font-label-caps tracking-widest text-center rounded-sm hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-md border-2 border-primary-fixed-dim/20 shadow-[0_0_20px_rgba(0,247,255,0.3)] group" id="report-trigger">
+<span class="material-symbols-outlined group-active:rotate-45 transition-transform">add_alert</span>
+<span class="font-bold text-sm" data-t="report_hazard">REPORT HAZARD</span>
+</button>
+</div>
+</main>
+<!-- REPORT SELECTION OVERLAY -->
+<div class="fixed inset-0 z-[100] bg-background/95 backdrop-blur-sm flex flex-col justify-end hidden opacity-0 transition-opacity duration-300" id="hazard-overlay">
+<div class="bg-surface-container-lowest border-t-2 border-primary-fixed-dim/50 rounded-t-xl p-margin pb-xl">
+<div class="flex justify-between items-center mb-lg">
+<h2 class="font-headline-md text-primary uppercase text-[18px]" data-t="report_title">REPORT HAZARD</h2>
+<button class="p-xs bg-surface-container-high border border-outline-variant rounded-full" id="close-overlay">
+<span class="material-symbols-outlined text-on-surface">close</span>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-sm mb-lg" id="report-options">
+<button class="hazard-opt flex flex-col items-center gap-sm p-md glass-panel rounded-lg active:scale-95 transition-all hover:bg-secondary-container/10 group" data-type="radar">
+<span class="material-symbols-outlined text-secondary-container text-4xl group-active:scale-90">nest_cam_outdoor</span>
+<span class="font-label-caps text-[10px]" data-t="opt_radar">RADAR</span>
+</button>
+<button class="hazard-opt flex flex-col items-center gap-sm p-md glass-panel rounded-lg active:scale-95 transition-all hover:bg-primary-fixed-dim/10 group" data-type="patrol">
+<span class="material-symbols-outlined text-primary-fixed-dim text-4xl group-active:scale-90">local_police</span>
+<span class="font-label-caps text-[10px]" data-t="opt_patrol">PATROL</span>
+</button>
+<button class="hazard-opt flex flex-col items-center gap-sm p-md glass-panel rounded-lg active:scale-95 transition-all hover:bg-error/10 group" data-type="accident">
+<span class="material-symbols-outlined text-error text-4xl group-active:scale-90">car_crash</span>
+<span class="font-label-caps text-[10px]" data-t="opt_accident">ACCIDENT</span>
+</button>
+</div>
+<div class="hidden flex flex-col items-center justify-center py-xl text-center space-y-md" id="success-msg">
+<div class="w-16 h-16 bg-primary-fixed-dim/20 rounded-full flex items-center justify-center border border-primary-fixed-dim/40 glow-cyan">
+<span class="material-symbols-outlined text-primary-fixed-dim text-4xl">check_circle</span>
+</div>
+<div class="space-y-xs">
+<h3 class="font-data-display text-primary-fixed-dim text-xl" data-t="success_label">TRANSMITTED</h3>
+<p class="font-label-caps text-on-surface-variant text-[10px]" data-t="success_desc">DATA SYNCED WITH COMMUNITY NODE</p>
+</div>
+</div>
+</div>
+</div>
+<script>
+        const i18n = {
+            UZ: {
+                app_title: "NAV-SYNC: FAOL",
+                verify_label: "TAKTIK KIMLIKNI TASDIQLASH",
+                authorize_btn: "KIRISHNI TASDIQLASH",
+                decrypting: "PROTOKOL DEKODLANMOQDA...",
+                velocity: "TEZLIK / KMH",
+                limit: "CHEKLOV",
+                bearing_label: "YO'NALISH",
+                altitude_label: "BALANDLIK",
+                radar_detected: "RADAR ANIQLANDI",
+                report_hazard: "XAVF HAQIDA XABAR BERISH",
+                report_title: "XAVF TURI",
+                opt_radar: "RADAR",
+                opt_patrol: "PATRUL",
+                opt_accident: "AVARIYA",
+                success_label: "YUBORILDI",
+                success_desc: "MA'LUMOT HAMJAMIYATGA YUBORILDI"
+            },
+            RU: {
+                app_title: "NAV-SYNC: АКТИВЕН",
+                verify_label: "ПРОВЕРКА ТАКТИЧЕСКОЙ ЛИЧНОСТИ",
+                authorize_btn: "ПОДТВЕРДИТЬ ДОСТУП",
+                decrypting: "ДЕШИФРОВКА ПРОТОКОЛА...",
+                velocity: "СКОРОСТЬ / КМЧ",
+                limit: "ЛИМИТ",
+                bearing_label: "КУРС",
+                altitude_label: "ВЫСОТА",
+                radar_detected: "РАДАР ОБНАРУЖЕН",
+                report_hazard: "СООБЩИТЬ ОБ ОПАСНОСТИ",
+                report_title: "ТИП ОПАСНОСТИ",
+                opt_radar: "РАДАР",
+                opt_patrol: "ПАТРУЛЬ",
+                opt_accident: "ДТП",
+                success_label: "ОТПРАВЛЕНО",
+                success_desc: "ДАННЫЕ СИНХРОНИЗИРОВАНЫ"
+            },
+            EN: {
+                app_title: "NAV-SYNC: ACTIVE",
+                verify_label: "VERIFYING TACTICAL IDENTITY",
+                authorize_btn: "AUTHORIZE ACCESS",
+                decrypting: "DECRYPTING PROTOCOL...",
+                velocity: "VELOCITY / KMH",
+                limit: "LIMIT",
+                bearing_label: "BEARING",
+                altitude_label: "ALTITUDE",
+                radar_detected: "RADAR DETECTED",
+                report_hazard: "REPORT HAZARD",
+                report_title: "REPORT HAZARD",
+                opt_radar: "RADAR",
+                opt_patrol: "PATROL",
+                opt_accident: "ACCIDENT",
+                success_label: "SUCCESS",
+                success_desc: "DATA TRANSMITTED TO COMMUNITY"
+            }
+        };
+
+        let currentLang = 'UZ';
+        const speedLimits = [60, 70, 100];
+        let currentLimitIndex = 1;
+
+        // AUTH LOGIC
+        const authOverlay = document.getElementById('auth-overlay');
+        const authInput = document.getElementById('auth-input');
+        const authTrigger = document.getElementById('auth-trigger');
+        const bioTrigger = document.getElementById('biometric-trigger');
+        const decryptionLayer = document.getElementById('decryption-layer');
+
+        const handleAuth = () => {
+            if (authInput.value.length >= 4 || event.type === 'click' && event.currentTarget.id === 'biometric-trigger') {
+                authTrigger.classList.add('hidden');
+                authInput.classList.add('hidden');
+                decryptionLayer.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    authOverlay.classList.add('auth-hidden');
+                    setTimeout(() => authOverlay.remove(), 500);
+                }, 1200);
+            } else {
+                authInput.classList.add('border-error');
+                setTimeout(() => authInput.classList.remove('border-error'), 800);
+            }
+        };
+
+        authTrigger.onclick = handleAuth;
+        bioTrigger.onclick = handleAuth;
+
+        // LANGUAGE TOGGLE
+        function updateLang(lang) {
+            currentLang = lang;
+            document.querySelectorAll('[data-t]').forEach(el => {
+                const key = el.getAttribute('data-t');
+                if (i18n[lang][key]) el.textContent = i18n[lang][key];
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('lang-active', btn.dataset.lang === lang);
+            });
+        }
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.onclick = () => updateLang(btn.dataset.lang);
+        });
+
+        // SPEED LIMIT TOGGLE
+        document.getElementById('limit-toggle').onclick = function() {
+            currentLimitIndex = (currentLimitIndex + 1) % speedLimits.length;
+            document.getElementById('speed-limit').textContent = speedLimits[currentLimitIndex];
+        };
+
+        // SPEED SIMULATION
+        setInterval(() => {
+            const speedEl = document.getElementById('current-speed');
+            if(!speedEl) return;
+            const jitter = (Math.random() * 6 - 3).toFixed(0);
+            const baseSpeed = 82;
+            const newSpeed = baseSpeed + parseInt(jitter);
+            speedEl.textContent = newSpeed;
+            
+            const limit = parseInt(document.getElementById('speed-limit').textContent);
+            if (newSpeed > limit) {
+                speedEl.classList.replace('text-primary-fixed-dim', 'text-secondary-container');
+            } else {
+                speedEl.classList.replace('text-secondary-container', 'text-primary-fixed-dim');
+            }
+        }, 1000);
+
+        // HAZARD MODAL LOGIC
+        const overlay = document.getElementById('hazard-overlay');
+        const trigger = document.getElementById('report-trigger');
+        const close = document.getElementById('close-overlay');
+        const optionsArea = document.getElementById('report-options');
+        const successArea = document.getElementById('success-msg');
+
+        trigger.onclick = () => {
+            overlay.classList.remove('hidden');
+            setTimeout(() => overlay.classList.add('opacity-100'), 10);
+            optionsArea.classList.remove('hidden');
+            successArea.classList.add('hidden');
+        };
+
+        close.onclick = () => {
+            overlay.classList.remove('opacity-100');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        };
+
+        document.querySelectorAll('.hazard-opt').forEach(opt => {
+            opt.onclick = () => {
+                optionsArea.classList.add('hidden');
+                successArea.classList.remove('hidden');
+                setTimeout(() => {
+                    close.click();
+                }, 1500);
+            };
+        });
+
+        // INIT
+        updateLang('UZ');
+    </script>
+</body></html>
